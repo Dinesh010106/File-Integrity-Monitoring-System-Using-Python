@@ -1,0 +1,52 @@
+{
+    "scan_time": "2026-12-19 21:25:09",
+    "stats": {
+        "total": 8,
+        "modified": 2,
+        "new": 6,
+        "deleted": 0,
+        "safe": 0
+    },
+    "events": [
+        {
+            "filename": "bank.txt",
+            "alert_type": "FILE MODIFIED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "Bank_Transaction_Report.pdf",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "Company_Policy.pdf",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "Customer_Information.pdf",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "employee.txt",
+            "alert_type": "FILE MODIFIED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "Employee_Records.pdf",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "Security_Incident_Report.pdf",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        },
+        {
+            "filename": "text.txt",
+            "alert_type": "NEW FILE DETECTED",
+            "timestamp": "2026-12-19 21:25:09"
+        }
+    ]
+}

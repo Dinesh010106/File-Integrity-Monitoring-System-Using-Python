@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureWatch | File Integrity Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .dashboard-container {
+            padding: 25px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+        }
+
+        .scan-btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .scan-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .status-banner {
+            background: #102b40;
+            border: 1px solid #176b58;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #7ee7b5;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(130px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #172337;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #293b53;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #aab8ca;
+            margin-top: 0;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .events-section {
+            background: #172337;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #293b53;
+            overflow-x: auto;
+        }
+
+        .events-section h2 {
+            margin-top: 0;
+        }
+
+        .scan-time {
+            color: #aab8ca;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .events-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .events-table th,
+        .events-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #304158;
+        }
+
+        .events-table th {
+            color: #91a8c4;
+            font-size: 13px;
+        }
+
+        .events-table td {
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .modified,
+        .new,
+        .deleted {
+            font-weight: bold;
+            font-size: 12px;
+            padding: 6px 9px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .modified {
+            color: #ff7777;
+            background: #48252c;
+        }
+
+        .new {
+            color: #65c7ff;
+            background: #173b55;
+        }
+
+        .deleted {
+            color: #ffbd69;
+            background: #49351e;
+        }
+
+        .safe-message {
+            color: #75e6a7;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            color: #8291a5;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+
+            <div>
+                <h1>SecureWatch</h1>
+                <p>File Integrity Monitoring Dashboard</p>
+            </div>
+
+            <form action="{{ url_for('scan') }}" method="POST">
+                <button type="submit" class="scan-btn">
+                    &#8635; Scan Now
+                </button>
+            </form>
+
+        </header>
+
+
+        <!-- Monitoring Status -->
+        <section class="status-banner">
+
+            <h3>&#9679; Monitoring System Ready</h3>
+
+            <p>
+                Your files are being monitored for unauthorized
+                modifications, new files and deletions.
+            </p>
+
+        </section>
+
+
+        <!-- Statistics Cards -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <h3>Total Current Files</h3>
+                <p>{{ stats.total }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Safe Files</h3>
+                <p>{{ stats.safe }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Modified Files</h3>
+                <p>{{ stats.modified }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>New Files</h3>
+                <p>{{ stats.new }}</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Deleted Files</h3>
+                <p>{{ stats.deleted }}</p>
+            </div>
+
+        </section>
+
+
+        <!-- Security Events Table -->
+        <section class="events-section">
+
+            <h2>Recent Security Events</h2>
+
+            <p class="scan-time">
+                Last Scan: {{ scan_time }}
+            </p>
+
+            <table class="events-table">
+
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Alert Type</th>
+                        <th>Detection Timestamp</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for alert in alerts %}
+
+                    <tr>
+
+                        <td>
+                            &#128196; {{ alert.filename }}
+                        </td>
+
+                        <td>
+
+                            {% if alert.alert_type == "FILE MODIFIED" %}
+
+                                <span class="modified">
+                                    FILE MODIFIED
+                                </span>
+
+                            {% elif alert.alert_type == "NEW FILE DETECTED" %}
+
+                                <span class="new">
+                                    NEW FILE DETECTED
+                                </span>
+
+                            {% elif alert.alert_type == "FILE DELETED" %}
+
+                                <span class="deleted">
+                                    FILE DELETED
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ alert.timestamp }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="3" class="safe-message">
+                            &#10004; No security events detected.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+
+            <p>
+                File Integrity Monitoring System |
+                Python + Flask + SHA-256
+            </p>
+
+            <p>
+                Cybersecurity Monitoring Dashboard
+            </p>
+
+        </footer>
+
+    </div>
+
+</body>
+</html>
